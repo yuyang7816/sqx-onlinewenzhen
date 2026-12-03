@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.prescription.mapper.PrescriptionMapper">
+    <select id="getInfoByIndentId" resultType="com.sqx.modules.prescription.domain.vo.PrescriptionVO">
+        SELECT
+            p.*,
+            si.`name` as sufferName,
+            si.age as sufferAge,
+            si.sex as sufferSex,
+            h.hospital_id,
+            h.hospital_name,
+            d.department_id,
+            d.department_name
+        FROM
+            prescription p
+        LEFT JOIN indent i ON p.indent_id = i.indent_id
+        LEFT JOIN sufferer_info si ON i.sufferer_info_id = si.info_id
+        LEFT JOIN user_certification uc ON i.rider_user_id = uc.user_id
+        LEFT JOIN hospital h ON uc.hospital_id = h.hospital_id
+        LEFT JOIN department d ON uc.department_id = d.department_id
+        where p.indent_id = #{indentId}
+    </select>
+    <select id="listInfo" resultType="com.sqx.modules.prescription.domain.vo.PrescriptionVO">
+        SELECT
+            p.*,
+            si.`name` as sufferName,
+            si.age as sufferAge,
+            si.sex as sufferSex,
+            h.hospital_id,
+            h.hospital_name,
+            d.department_id,
+            d.department_name
+        FROM
+            prescription p
+        LEFT JOIN indent i ON p.indent_id = i.indent_id
+        LEFT JOIN sufferer_info si ON i.sufferer_info_id = si.info_id
+        LEFT JOIN user_certification uc ON i.rider_user_id = uc.user_id
+        LEFT JOIN hospital h ON uc.hospital_id = h.hospital_id
+        LEFT JOIN department d ON uc.department_id = d.department_id
+        <where>
+            <if test="param.prescriptionNo != null">
+                and p.prescription_no = #{param.prescriptionNo}
+            </if>
+            <if test="param.indentId != null">
+                and p.indent_id = #{param.indentId}
+            </if>
+            <if test="param.sufferName != null and param.sufferName != ''">
+                and si.name like concat('%', #{param.sufferName} ,'%')
+            </if>
+            <if test="param.hospitalName != null and param.hospitalName != ''">
+                and h.hospital_name like concat('%', #{param.hospitalName} ,'%')
+            </if>
+            <if test="param.departmentName != null and param.departmentName != ''">
+                and d.department_name like concat('%', #{param.departmentName} ,'%')
+            </if>
+        </where>
+        order by p.create_time desc
+    </select>
+    <select id="getInfoById" resultType="com.sqx.modules.prescription.domain.vo.PrescriptionVO">
+        SELECT
+            p.*,
+            si.`name` as sufferName,
+            si.age as sufferAge,
+            si.sex as sufferSex,
+            h.hospital_id,
+            h.hospital_name,
+            d.department_id,
+            d.department_name,
+            uc.real_name as doctorName
+        FROM
+            prescription p
+                LEFT JOIN indent i ON p.indent_id = i.indent_id
+                LEFT JOIN sufferer_info si ON i.sufferer_info_id = si.info_id
+                LEFT JOIN user_certification uc ON i.rider_user_id = uc.user_id
+                LEFT JOIN hospital h ON uc.hospital_id = h.hospital_id
+                LEFT JOIN department d ON uc.department_id = d.department_id
+        where p.id = #{id}
+    </select>
+</mapper>

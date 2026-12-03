@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.doctorTime.dao.DoctorTimeDao">
+
+    <select id="getDoctorTimeList" resultType="com.sqx.modules.doctorTime.vo.DoctorTimeVo">
+        SELECT
+        dt.*,
+        ifnull(h.`hospital_name`,"医院不存在") as hospitalName,
+        ifnull(h.`hospital_level`,"医院不存在") as hospitalLevel,
+        ifnull(d.`department_name`,"科室不存在") as departmentName,
+        u.real_name,
+        tu.phone
+        FROM
+        doctor_time dt
+        LEFT JOIN tb_user tu
+        ON tu.user_id = dt.user_id
+        LEFT JOIN user_certification u
+        ON dt.user_id = u.user_id
+        LEFT JOIN hospital h
+        ON h.hospital_id = u.hospital_id
+        LEFT JOIN department d
+        ON d.`department_id` = u.`department_id`
+        <where>
+            <if test="doctorTimeVo.hospitalName!=null and doctorTimeVo.hospitalName!=''">
+                and h.hospital_name like concat("%",#{doctorTimeVo.hospitalName},"%")
+            </if>
+            <if test="doctorTimeVo.hospitalLevel!=null and doctorTimeVo.hospitalLevel!=''">
+                and h.hospital_level like concat("%",#{doctorTimeVo.hospitalLevel},"%")
+            </if>
+            <if test="doctorTimeVo.departmentName!=null and doctorTimeVo.departmentName!=''">
+                and h.department_name like concat("%",#{doctorTimeVo.departmentName},"%")
+            </if>
+            <if test="doctorTimeVo.realName!=null and doctorTimeVo.realName!=''">
+                and u.real_name like concat("%",#{doctorTimeVo.realName},"%")
+            </if>
+            <if test="doctorTimeVo.phone!=null and doctorTimeVo.phone!=''">
+                and tu.phone like concat("%",#{doctorTimeVo.phone},"%")
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+</mapper>

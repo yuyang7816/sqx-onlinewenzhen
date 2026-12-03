@@ -1,0 +1,384 @@
+<template>
+	<view class="videoContont">
+		<image style="width: 750rpx;position: absolute;top: 0;left: 0;z-index: 1;" :style="{height:sysInfoHeight+'px'}"
+			src="/my/videoVoice/img/videoBg.png" mode=""></image>
+		<!-- 对方的视频 -->
+		<trtc-remote-view v-if="remoteUserId" :userId="remoteUserId" :viewId="remoteUserId"
+			style="width: 750rpx;position: absolute;top: 0;left: 0;z-index: 333 !important;"
+			:style="{height:sysInfoHeight+'px'}"></trtc-remote-view>
+		<!-- 我的视频大/小 -->
+		<view :class="isJie?'mySmartVideo':'myVideo'" :style="{height:isJie?'300rpx':sysInfoHeight+'px'}">
+			<trtc-local-view :userId="userId" :viewId="userId" style="flex: 1;"></trtc-local-view>
+		</view>
+
+		<!-- 顶部信息 -->
+		<view class="topInfo" v-if="isRol == 2">
+			<image class="topInfo-avatar" :src="byUserInfo.realAvatar?byUserInfo.realAvatar:'/static/logo.png'"
+				mode="aspectFill"></image>
+			<text class="topInfo-name">
+				{{byUserInfo.realName?byUserInfo.realName:'医生'}}
+			</text>
+			<view class="">
+				<smhTimer v-if="isJie" ref="timer" :auto="isJie" />
+				<text class="topInfo-time" v-else>
+					邀请你通话...
+				</text>
+			</view>
+		</view>
+		<!-- 底部未接通按钮 -->
+		<view v-if="isJie == false" class="bottomInfoContont">
+			<!-- 发起人 -->
+			<view v-if="isRol==1" class="bottomInfo" style="justify-content: center;">
+				<view class="bottomInfo-item" @click="jieOrGuaCall(4)">
+					<image class="bottomInfo-item-img" src="/static/image/voice/cancel.png" mode=""></image>
+					<text class="bottomInfo-item-txt">
+						取消
+					</text>
+				</view>
+			</view>
+			<!-- 底部操作(语音未接通) 接受人 -->
+			<view v-if="isRol==2" class="bottomInfo">
+				<view class="bottomInfo-item" @click="jieOrGuaCall(4)">
+					<image class="bottomInfo-item-img" src="/static/image/voice/cancel.png" mode=""></image>
+					<text class="bottomInfo-item-txt">
+						取消
+					</text>
+				</view>
+				<view class="bottomInfo-item" @click="jieOrGuaCall(2)">
+					<image class="bottomInfo-item-img" src="/static/image/voice/answer.png" mode=""></image>
+					<text class="bottomInfo-item-txt">
+						接听
+					</text>
+				</view>
+			</view>
+		</view>
+		<!-- 底部接通后 -->
+		<view class="bottomInfoContont" v-if="isJie == true">
+			<!-- 语音通话 -->
+			<view class="bottomInfo flex align-center justify-between" v-if="messageType == 21">
+				<view class="bottomInfo-item" @click="setStopLocalAudio()">
+					<view class="bottomInfo-item-center">
+						<image class="bottomInfo-item-centerI"
+							:src="isOpenMicrophone?'/static/image/voice/openMkf.png':'/static/image/voice/closeMkf.png'"
+							mode="widthFix">
+						</image>
+					</view>
+					<text class="bottomInfo-item-txt">
+						{{isOpenMicrophone?'麦克风已开':'麦克风已关'}}
+					</text>
+				</view>
+				<view class="bottomInfo-item" @click="jieOrGuaCall(4)">
+					<image class="bottomInfo-item-img" src="/static/image/voice/cancel.png" mode=""></image>
+					<text class="bottomInfo-item-txt">
+						挂断
+					</text>
+				</view>
+			</view>
+			<!-- 视频 -->
+			<view class="bottomInfo flex align-center justify-between flex-wrap" v-if="messageType == 20">
+				<view class="bottomInfo-item" @click="setStopLocalAudio()">
+					<view class="bottomInfo-item-center">
+						<image class="bottomInfo-item-centerI"
+							:src="isOpenMicrophone?'/static/image/voice/openMkf.png':'/static/image/voice/closeMkf.png'"
+							mode="widthFix">
+						</image>
+					</view>
+					<text class="bottomInfo-item-txt">
+						{{isOpenMicrophone?'麦克风已开':'麦克风已关'}}
+					</text>
+				</view>
+				<view class="bottomInfo-item">
+					<!-- 前置摄像头开启 -->
+					<view class="bottomInfo-item-center" v-if="isFrontCamera" @click="selectVideoCamera()">
+						<image class="bottomInfo-item-centerI" style="width: 70rpx;"
+							src="/static/image/voice/fanzhuan_font.png" mode="widthFix">
+						</image>
+					</view>
+					<!-- 后置摄像头开启 -->
+					<view class="bottomInfo-item-center" @click="selectVideoCamera()"
+						style="background-color: rgba(27,27,27, 0.4);" v-else>
+						<image class="bottomInfo-item-centerI" style="width: 70rpx;"
+							src="/static/image/voice/fanhzuan-back.png" mode="widthFix">
+						</image>
+					</view>
+					<text class="bottomInfo-item-txt">
+						翻转摄像头
+					</text>
+				</view>
+				<view class="bottomInfo-item">
+					<!-- 摄像头开启 -->
+					<view class="bottomInfo-item-center" v-if="isOpenCamera" @click="openOrClosCamera()">
+						<image class="bottomInfo-item-centerI" style="width: 70rpx;"
+							src="/static/image/voice/openSxt.png" mode="widthFix">
+						</image>
+					</view>
+					<!-- 摄像头已关 -->
+					<view class="bottomInfo-item-center" @click="openOrClosCamera()"
+						style="background-color: rgba(27,27,27, 0.4);" v-else>
+						<image class="bottomInfo-item-centerI" style="width: 70rpx;"
+							src="/static/image/voice/closeSxt.png" mode="widthFix">
+						</image>
+					</view>
+					<text class="bottomInfo-item-txt">
+						{{isOpenCamera?'摄像头已开':'摄像头已关'}}
+					</text>
+				</view>
+				<view class="bottomInfo-item" style="height: 0;width: 164rpx;">
+
+				</view>
+				<view class="bottomInfo-item" @click="jieOrGuaCall(4)" style="margin-top: 40rpx;">
+					<image class="bottomInfo-item-img" src="/static/image/voice/cancel.png" mode=""></image>
+					<text class="bottomInfo-item-txt">
+						挂断
+					</text>
+					<!-- {{remoteUserId}}-{{isJie}} -->
+				</view>
+				<view class="bottomInfo-item" style="height: 0;width: 164rpx;">
+
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import smhTimer from '@/components/smh-timer/smh-timer.vue'
+	import httpRequest from '@/common/httpRequest.js'
+	import TrtcCloud from "@/TrtcCloud/lib/index";
+	import TrtcRemoteView from '@/TrtcCloud/view/TrtcRemoteView';
+	import TrtcLocalView from '@/TrtcCloud/view/TrtcLocalView';
+	import {
+		TRTCAppScene,
+		TRTCRoleType,
+		TRTCAudioQuality,
+		TRTCVideoStreamType,
+		TRTCBeautyStyle,
+		TRTCAudioRoute
+	} from '@/TrtcCloud/lib/TrtcDefines';
+	import {
+		ref,
+		reactive,
+		markRaw,
+		watch
+	} from 'vue';
+	import {
+		onLoad,
+		onUnload,
+		onBackPress
+	} from '@dcloudio/uni-app';
+	const trtcCloud = markRaw(TrtcCloud.createInstance()); //创建 TRTC 的对象实例。
+	const sdkAppId = parseInt(uni.getStorageSync('sdkAppId')); //trtcSdkAppId
+	const byUserId = ref(''); //对方的userId
+	const userId = ref(uni.getStorageSync('userId').toString());
+	const chatContentId = ref('');
+	const isRol = ref(2); //1:发起人 2：接受人
+	const messageType = ref('21') //类型 20:视频通话 21:语音通话
+	const chatConversationId = ref('');
+	const screenHeight = ref(''); //屏幕高度
+	const videoStatusInter = ref(null); //获取通话状态定时器
+	const videoStatus = ref(1); //通话状态 1:未接通 2:接通 4:挂断
+	const isJie = ref(false); //是否接通 true:接通 false:未接通
+	const isOpenMicrophone = ref(true); //是否打开麦克风
+	const isOpenCamera = ref(true); //摄像头是否开启
+	const isRemoterAvailable = ref(false); //是否拉取到别人的视频流
+	const isFrontCamera = ref(true); //默认前置摄像头
+	const sysInfoHeight = ref(0); //屏幕总高度
+	const remoteUserId = ref(''); //对方的userid
+	const byJoinUserId = ref(''); //trtc监听到的userID
+	//对方的用户信息
+	const byUserInfo = reactive({});
+	// 使用watch监听videoStatus的变化
+	watch(videoStatus, (newValue) => {
+		// 通话中
+		if (newValue === 2) {
+			isJie.value = true
+			//接听后开启麦克风采集
+			startAudio();
+			remoteUserId.value = byJoinUserId.value
+			trtcCloud.startRemoteView(remoteUserId.value, TRTCVideoStreamType
+				.TRTCVideoStreamTypeBig, remoteUserId.value);
+		} else if (this.videoStatus == 4) { //如果等于4，那么就是挂断电话
+			exitRoom()
+		}
+	});
+	onLoad(option => {
+		const sysInfoHeight = uni.getSystemInfoSync().screenHeight
+		sysInfoHeight.value = sysInfoHeight
+		//定时获取通话状态
+		getVideoStatus();
+		let systemInfo = uni.getSystemInfoSync();
+		//获取手机系统状态栏高度
+		screenHeight.value = systemInfo.screenHeight - systemInfo.statusBarHeight;
+		if (option.byUserId) {
+			byUserId.value = option.byUserId
+		}
+		if (option.isRol) {
+			isRol.value = option.isRol
+		}
+		if (option.messageType) {
+			messageType.value = option.messageType
+		}
+		if (option.chatConversationId) {
+			chatConversationId.value = option.chatConversationId
+		}
+		if (option.chatContentId) {
+			chatContentId.value = option.chatContentId
+			//获取getUserSig 开始进房操作
+			getUserSig();
+		}
+		onEventTric();
+	});
+	onUnload(e => {
+		// 页面卸载的时候销毁一下trtc
+		TrtcCloud.destroyInstance();
+		//状态也重置一下
+		uni.setStorageSync('isDial', false)
+	});
+	onBackPress(e => {
+		if (e.from != 'navigateBack') { //如果不是挂断也走挂断操作
+			console.log('返回')
+			jieOrGuaCall(5);
+			return true
+		}
+	});
+	//获取对方的用户信息
+	const getByUserInfo = () => {
+		let data = {
+			userId: byUserId.value
+		}
+		httpRequest.getT('/app/user/getUserAndDoctorInfo', data).then(res => {
+			if (res.code == 0) {
+				Object.assign(byUserInfo, res.data.userCertification)
+			}
+		})
+	};
+	//定时器获取接电话的状态
+	const getVideoStatus = () => {
+		videoStatus.value = uni.getStorageSync('videoStatus')
+		videoStatusInter.value = setInterval(() => {
+			videoStatus.value = uni.getStorageSync('videoStatus')
+		}, 1000)
+	};
+	//开启/关闭摄像头
+	const openOrClosCamera = () => {
+		if (isOpenCamera.value) { //关闭
+			trtcCloud.stopLocalPreview();
+		} else { //开启
+			trtcCloud.startLocalPreview(true, userId.value);
+		}
+		isOpenCamera.value = !isOpenCamera.value
+	};
+	//翻转摄像头
+	selectVideoCamera() {
+		isFrontCamera.value = !isFrontCamera.value
+		trtcCloud.switchCamera(isFrontCamera.value);
+	};
+	//开启/关闭麦克风
+	const setStopLocalAudio = () => {
+		if (isOpenMicrophone.value) { //r如果麦克风开启则静音
+			trtcCloud.muteLocalAudio(true); //静音
+			isOpenMicrophone.value = false
+		} else { //否则开启麦克风
+			trtcCloud.muteLocalAudio(false);
+			isOpenMicrophone.value = true
+		}
+	};
+	//接电话或拒绝
+	const jieOrGuaCall = (type) => {
+		let data = {
+			videoStatus: type,
+			chatContentId: chatContentId.value,
+		}
+		httpRequest.post('/app/chat/updateChatContent', data).then(res => {
+			if (res.code == 0) {
+				if (type == 4 || type == 5) { //挂断则退房
+					exitRoom();
+				} else if (type == 2) { //接通（接受人）
+					isJie.value = true
+					remoteUserId.value = byJoinUserId.value
+					trtcCloud.startRemoteView(remoteUserId.value, TRTCVideoStreamType
+						.TRTCVideoStreamTypeBig, remoteUserId.value);
+				}
+			} else {
+				uni.showToast({
+					title: res.msg,
+					icon: 'none'
+				})
+			}
+		})
+	};
+	//开启视频（我）
+	const startLocalPreview = () => {
+		//开启摄像头采集
+		trtcCloud.startLocalPreview(isFrontCamera.value, userId.value);
+	};
+	//开启麦克风采集（我）
+	const startAudio = () => {
+		//开启麦克风采集
+		trtcCloud.startLocalAudio(TRTCAudioQuality.TRTCAudioQualityDefault);
+	};
+	//退房
+	const exitRoom = () => {
+		trtcCloud.exitRoom();
+	};
+	//监听trtc sdk事件
+	const onEventTric = () => {
+		//监听远端用户退出房间
+		trtcCloud.on("onRemoteUserLeaveRoom", (userId) => {
+			//直接退房
+			exitRoom();
+		});
+		trtcCloud.on("onRemoteUserEnterRoom", (userId) => {
+			byJoinUserId.value = userId.toString()
+		})
+		//自己进房的通知
+		trtcCloud.on("onEnterRoom", (result) => {
+			if (result > 0) {
+				console.log(`进房成功，耗时: ${result}ms`);
+				if (messageType.value == 20) { //如果是视频通话则开启摄像头
+					startLocalPreview();
+				}
+			}
+		});
+		trtcCloud.on('onExitRoom', (reason) => {
+			console.log(`退房成功 reason = ${reason}`);
+			//正常退出房间后再返回
+			uni.navigateBack()
+		});
+		trtcCloud.on('onWarning', (res) => {
+			console.log('- onWarning: ', JSON.stringify(res));
+		});
+		trtcCloud.on('onError', (res) => {
+			console.log('- onError: ', JSON.stringify(res));
+		});
+	};
+	//进房
+	const setEnterRoom = (userSig) => {
+		const params = {
+			strRoomId: chatContentId.value.toString(),
+			sdkAppId: sdkAppId.value,
+			userId: uni.getStorageSync('userId').toString(),
+			userSig: userSig,
+			role: TRTCRoleType.TRTCRoleAnchor, //anchor:“主播”角色，可以推流和拉流。 audience:“观众”角色，只能拉流观看，无法推流。
+		}
+		trtcCloud.enterRoom(params, TRTCAppScene.TRTCAppSceneVideoCall);
+	};
+	//获取sign
+	const getUserSig = () => {
+		httpRequest.getT('/app/chat/selectSign').then(res => {
+			if (res.code == 0) {
+				//进房
+				setEnterRoom(res.data)
+			} else {
+				uni.showToast({
+					title: res.msg,
+					icon: 'none'
+				})
+			}
+		})
+	};
+</script>
+
+<style lang="scss">
+	@import url("./css/videoVoice.css");
+</style>

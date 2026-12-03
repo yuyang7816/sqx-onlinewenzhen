@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.suffererInfo.dao.SuffererInfoDao">
+
+    <select id="doctorSufferList" resultType="com.sqx.modules.suffererInfo.entity.SuffererInfo">
+        SELECT DISTINCT
+            i.sufferer_info_id,
+            si.*,
+            tu.avatar
+        FROM
+            `indent` i
+        LEFT JOIN sufferer_info si ON i.sufferer_info_id = si.info_id
+        LEFT JOIN tb_user tu ON si.user_id = tu.user_id
+        <where>
+            <if test="doctorId != null">
+                and i.rider_user_id = #{doctorId}
+            </if>
+            <if test="sufferName != null and sufferName != ''">
+                and si.name like concat('%', #{sufferName} ,'%')
+            </if>
+        </where>
+        order by i.create_time desc
+    </select>
+</mapper>

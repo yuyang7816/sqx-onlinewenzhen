@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.patientInfo.dao.PatientInfoMapper">
+
+    <select id="getPatientInfoList" resultType="com.sqx.modules.patientInfo.entity.PatientInfo">
+        select p.*,
+        ifnull(u.user_name,"用户不存在或已注销") as userName,
+        ifnull(u.phone,"用户不存在或已注销") as phone
+        from patient_info p
+        left join tb_user u on p.user_id = u.user_id
+        <where>
+            <if test="patientInfo.userName!=null and patientInfo.userName!=''">
+                and u.user_name like concat("%",#{patientInfo.userName},"%")
+            </if>
+            <if test="patientInfo.phone!=null and patientInfo.phone!=''">
+                and u.phone like concat("%",#{patientInfo.phone},"%")
+            </if>
+            <if test="patientInfo.realName!=null and patientInfo.realName!=''">
+                and p.real_name like concat("%",#{patientInfo.realName},"%")
+            </if>
+            <if test="patientInfo.sex!=null">
+                and p.sex = #{patientInfo.sex}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+</mapper>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.userCertification.dao.UserCertificationDao">
+
+    <select id="getUserCertificationList" resultType="com.sqx.modules.userCertification.entity.UserCertification">
+        SELECT
+        uc.*,
+        IFNULL(u.user_name, "") AS userName,
+        u.phone,
+        ifnull(h.hospital_name,"") as hospitalName,
+        ifnull(d.department_name,"") as departmentName
+        FROM
+        user_certification uc
+        LEFT JOIN tb_user u
+        ON uc.user_id = u.user_id
+        LEFT JOIN hospital h
+        ON uc.hospital_id = h.hospital_id
+        left join department d
+        on uc.department_id = d.department_id
+        <where>
+            <if test="userCertification.hospitalName!=null and userCertification.hospitalName!=''">
+                and h.hospital_name like concat("%",#{userCertification.hospitalName},"%")
+            </if>
+            <if test="userCertification.departmentName!=null and userCertification.departmentName!=''">
+                and d.department_name like concat("%",#{userCertification.departmentName},"%")
+            </if>
+            <if test="userCertification.hospitalId!=null">
+                and h.hospital_id = #{userCertification.hospitalId}
+            </if>
+            <if test="userCertification.departmentId!=null">
+                and d.department_id = #{userCertification.departmentId}
+            </if>
+            <if test="userCertification.phone!=null and userCertification.phone!=''">
+                and u.phone like concat("%",#{userCertification.phone},"%")
+            </if>
+            <if test="userCertification.userName!=null and userCertification.userName!=''">
+                and u.user_name like concat("%",#{userCertification.userName},"%")
+            </if>
+            <if test="userCertification.status!=null">
+                and uc.status = #{userCertification.status}
+            </if>
+            <if test="userCertification.city != null and userCertification.city != ''">
+                and uc.city = #{userCertification.city}
+            </if>
+        </where>
+        order by uc.create_time desc
+    </select>
+    <select id="getDoctorList" resultType="com.sqx.modules.userCertification.vo.UserCertificationVo">
+        SELECT
+        uc.*,
+        h.`hospital_name`,
+        h.`hospital_level`,
+        d.`department_name`,
+        u.shop_state,
+        h.hospital_lat,
+        h.hospital_lng,
+        (select money
+        <if test="vipRate!=null">
+        * #{vipRate}
+         </if>
+        from doctor_money d where d.user_id = u.user_id order by money asc limit 1) as minMoney,
+        (SELECT service_id FROM doctor_money d WHERE d.user_id = u.user_id ORDER BY money ASC LIMIT 1) AS serviceId,
+        (select final_score from tb_user u where u.user_id = uc.user_id) as final_score,
+        (select count(0) from indent i where i.rider_user_id = uc.user_id and i.indent_status = 3) as serviceCount
+        FROM
+        user_certification uc
+        LEFT JOIN tb_user u
+        ON uc.user_id = u.user_id
+        LEFT JOIN hospital h
+        ON h.hospital_id = uc.hospital_id
+        LEFT JOIN department d
+        ON uc.`department_id` = d.`department_id`
+        <where>
+            u.shop_state = 1 and
+            uc.status =1
+            <if test="departmentIds != null and departmentIds.size > 0">
+                and uc.department_id in
+                <foreach collection="departmentIds" item="departmentId" open="(" close=")" separator=",">
+                    #{departmentId}
+                </foreach>
+            </if>
+            <if test="hospitalId!=null">
+                and uc.hospital_id=#{hospitalId}
+            </if>
+            <if test="city != null and city != ''">
+                and uc.city = #{city}
+            </if>
+            <if test="searchValue != null and searchValue != ''">
+                and (
+                    uc.real_name like concat('%', #{searchValue} ,'%')
+                    or h.hospital_name like concat('%', #{searchValue} ,'%')
+                    or d.department_name like concat('%', #{searchValue} ,'%')
+                    )
+            </if>
+        </where>
+        order by
+        <if test="evaluate==1">
+            final_score desc,
+        </if>
+        <if test="sortByPrice == 1">
+            minMoney asc,
+        </if>
+        <if test="sortByPrice == 2">
+            minMoney desc,
+        </if>
+        uc.create_time asc
+    </select>
+    <select id="getDoctorInfo" resultType="com.sqx.modules.userCertification.vo.UserCertificationVo">
+        SELECT uc.*,
+               h.`hospital_name`,
+               h.`hospital_level`,
+               d.`department_name`,
+               u.shop_state,
+               IFNULL((SELECT money
+                        <if test="vipRate!=null">
+                            * #{vipRate}
+                        </if>
+                       FROM doctor_money d
+                       WHERE d.user_id = u.user_id AND d.service_type = 1
+                       ORDER BY money ASC LIMIT 1),0)                                                     AS imageMinMoney,
+               IFNULL((SELECT money
+                        <if test="vipRate!=null">
+                            * #{vipRate}
+                        </if>
+                       FROM doctor_money d
+                       WHERE d.user_id = u.user_id AND d.service_type = 2
+                       ORDER BY money ASC LIMIT 1),0)                                                     AS phoneMinMoney,
+               (select final_score from tb_user u where u.user_id = uc.user_id)                           as final_score,
+               (select count(0)
+                from indent i
+                where i.rider_user_id = uc.user_id
+                  and i.indent_status = 3)                                                                as serviceCount
+        FROM user_certification uc
+                 LEFT JOIN tb_user u
+                           ON uc.user_id = u.user_id
+                 LEFT JOIN hospital h
+                           ON h.hospital_id = uc.hospital_id
+                 LEFT JOIN department d
+                           ON uc.`department_id` = d.`department_id`
+
+        where uc.user_id = #{riderUserId}
+
+    </select>
+    <select id="getListByDepartmentName" resultType="com.sqx.modules.userCertification.vo.UserCertificationVo">
+        SELECT
+            uc.*,
+            d.department_name,
+            h.hospital_name,
+            h.hospital_level
+        FROM
+            `user_certification` uc
+        LEFT JOIN `department` d ON d.department_id = uc.department_id
+        LEFT JOIN `hospital` h ON h.hospital_id = uc.hospital_id
+        WHERE uc.`status` = 1 AND d.department_name = #{departmentName}
+    </select>
+    <select id="getMyUserCertification" resultType="com.sqx.modules.userCertification.vo.UserCertificationVo">
+        SELECT
+            uc.*,
+            d.department_name,
+            h.hospital_name
+        FROM
+            `user_certification` uc
+        LEFT JOIN `department` d ON d.department_id = uc.department_id
+        LEFT JOIN `hospital` h ON h.hospital_id = uc.hospital_id
+        WHERE
+            uc.user_id = #{userId}
+    </select>
+    <select id="getDoctorDetails" resultType="com.sqx.modules.userCertification.vo.UserCertificationVo">
+        SELECT
+            uc.*,
+            h.hospital_name,
+            h.hospital_level,
+            d.department_name
+        FROM
+            `user_certification` uc
+        LEFT JOIN `hospital` h ON uc.hospital_id = h.hospital_id
+        LEFT JOIN `department` d ON uc.department_id = d.department_id
+        WHERE
+            uc.`status` = 1
+        and uc.user_id = #{doctorUserId}
+    </select>
+</mapper>

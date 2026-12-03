@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sqx.modules.app.dao.UserMoneyDetailsDao">
+    <select id="monthIncome" resultType="Double">
+        select sum(money)
+        from user_money_details
+        where user_id = #{userId}
+          and classify = 4
+          and type = 2
+          and state = 2
+          and date_format(create_time, '%Y-%m') = date_format(#{date}, '%Y-%m')
+    </select>
+    <select id="getIncome" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(money), 0)
+        FROM user_money_details u
+        WHERE user_id = #{userId}
+          AND u.type = 1
+          AND u.user_type = 2
+          AND DATE_FORMAT(create_time, '%Y-%m-%d') = DATE_FORMAT(#{dateTime}, '%Y-%m-%d')
+    </select>
+    <select id="sumInviterAmount" resultType="java.math.BigDecimal">
+        SELECT
+            IFNULL( SUM( money ), 0 )
+        FROM
+            `user_money_details`
+        WHERE
+            classify = 3
+          AND user_id = #{userId}
+    </select>
+    <select id="sumUserInviterAmount" resultType="java.math.BigDecimal">
+        SELECT
+            IFNULL( SUM( money ), 0 )
+        FROM
+            user_money_details
+        WHERE
+            relation_id = #{userId}
+          AND user_id = ${byUserId}
+          AND classify = 3
+    </select>
+</mapper>

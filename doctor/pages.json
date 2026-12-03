@@ -1,0 +1,334 @@
+{
+	"easycom": {
+		"autoscan": true,
+		// 注意一定要放在custom里，否则无效，https://ask.dcloud.net.cn/question/131175
+		"custom": {
+			"^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+			"^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+			"^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
+		}
+	},
+	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "医生工作台",
+				"navigationBarBackgroundColor": "#01C3C5",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/my/my",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"navigationBarBackgroundColor": "#01C3C5",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/msg/msg",
+			"style": {
+				"navigationBarTitleText": "消息",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/public/login",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/msg/msgInfo",
+			"style": {
+				"navigationBarTitleText": "聊天"
+			}
+		},
+		{
+			"path": "pages/public/resetPwd",
+			"style": {
+				"navigationBarTitleText": "忘记密码"
+			}
+		},
+		{
+			"path": "pages/my/userinfo",
+			"style": {
+				"navigationBarTitleText": "个人信息"
+			}
+		},
+		{
+			"path": "pages/kefu/kefu",
+			"style": {
+				"navigationBarTitleText": "客服"
+			}
+		},
+		{
+			"path": "pages/my/invitationUser",
+			"style": {
+				"navigationBarTitleText": "邀请好友"
+			}
+		},
+		{
+			"path": "pages/webView/webView",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/msg/message",
+			"style": {
+				"navigationBarTitleText": "系统消息",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/msg/openPrescription",
+			"style": {
+				"navigationBarTitleText": "开处方"
+			}
+		}
+	],
+	// 分包
+	"subPackages": [{
+		"root": "package",
+		"pages": [{
+				"path": "vip/vip",
+				"style": {
+					"navigationBarTitleText": "会员中心"
+				}
+			},
+			{
+				"path": "setting/setting",
+				"style": {
+					"navigationBarTitleText": "设置中心"
+				}
+			},
+			{
+				"path": "setting/logOff",
+				"style": {
+					"navigationBarTitleText": "注销账号"
+				}
+			},
+			{
+				"path": "setting/userAgreement",
+				"style": {
+					"navigationBarTitleText": "用户协议"
+				}
+			},
+			{
+				"path": "setting/privacyPolicy",
+				"style": {
+					"navigationBarTitleText": "隐私政策"
+				}
+			},
+			{
+				"path": "setting/about",
+				"style": {
+					"navigationBarTitleText": "关于我们"
+				}
+			},
+			{
+				"path": "setting/xieyi",
+				"style": {
+					"navigationBarTitleText": "协议"
+				}
+			},
+			{
+				"path": "setting/cancelAgreement",
+				"style": {
+					"navigationBarTitleText": "用户注销协议"
+				}
+			},
+			{
+				"path": "setting/vipAgreement",
+				"style": {
+					"navigationBarTitleText": "会员开通协议"
+				}
+			},
+			{
+				"path": "setting/Informed",
+				"style": {
+					"navigationBarTitleText": "知情同意书"
+				}
+			},
+			{
+				"path": "order/order",
+				"style": {
+					"navigationBarTitleText": "我的问诊"
+				}
+			},
+			{
+				"path": "evaluate/evaluate",
+				"style": {
+					"navigationBarTitleText": "我的评价",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "reservationInfo/reservationInfo",
+				"style": {
+					"navigationBarTitleText": "我的预约",
+					"navigationBarBackgroundColor": "#01C3C5",
+					"navigationBarTextStyle": "white",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "reservationInfo/reservationInfos",
+				"style": {
+					"navigationBarTitleText": "预约信息",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "myPatient/myPatient",
+				"style": {
+					"navigationBarTitleText": "我的患者",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "myFance/myFance",
+				"style": {
+					"navigationBarTitleText": "我的粉丝",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "money/money",
+				"style": {
+					"navigationBarTitleText": "我的收入",
+					"navigationBarBackgroundColor": "#01C3C5",
+					"navigationBarTextStyle": "white"
+				}
+			},
+			{
+				"path": "money/Withdrawal",
+				"style": {
+					"navigationBarTitleText": "立即提现"
+				}
+			},
+			{
+				"path": "money/income",
+				"style": {
+					"navigationBarTitleText": "收益明细",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "Settled/Settled",
+				"style": {
+					"navigationBarTitleText": "医生入驻"
+				}
+			},
+			{
+				"path": "setting/upPwd",
+				"style": {
+					"navigationBarTitleText": "修改密码"
+				}
+			},
+			{
+				"path": "city/city",
+				"style": {
+					"navigationBarTitleText": "选择城市"
+				}
+			},
+			{
+				"path": "serverPrice/serverPrice",
+				"style": {
+					"navigationBarTitleText": "服务设置",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "money/zhifubao",
+				"style": {
+					"navigationBarTitleText": "提现账号"
+				}
+			},
+			{
+				"path": "feedbackIndex/feedbackIndex",
+				"style": {
+					"navigationBarTitleText": "帮助中心"
+				}
+			},
+			{
+				"path": "helpDetail/helpDetail",
+				"style": {
+					"navigationBarTitleText": "详情"
+				}
+			},
+			{
+				"path": "feedback/index",
+				"style": {
+					"navigationBarTitleText": "投诉反馈"
+				}
+			},
+			{
+				"path": "team/team",
+				"style": {
+					"navigationBarTitleText": "推广中心",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "team/earnings",
+				"style": {
+					"navigationBarTitleText": "我的收益",
+					"enablePullDownRefresh": true
+				}
+			}
+		]
+	}, {
+		"root": "my",
+		"pages": [{
+				"path": "videoVoice/videoVoice",
+				"style": {
+					"navigationBarTitleText": "",
+					"navigationStyle": "custom"
+				}
+			},
+			{
+				"path": "shopList/shopList",
+				"style": {
+					"navigationBarTitleText": "选择药品",
+					"enablePullDownRefresh": true
+				}
+			}
+		]
+	}],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "在线问诊",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#ffffff"
+			// #ifdef H5 
+			,
+		"navigationStyle": "custom"
+		// #endif 
+	},
+	"tabBar": {
+		"color": "#333333",
+		"selectedColor": "#01C3C5",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "white",
+
+		"list": [{
+			"pagePath": "pages/index/index",
+			"iconPath": "static/image/tabbar/index.png",
+			"selectedIconPath": "static/image/tabbar/index_.png",
+			"text": "工作台"
+		}, {
+			"pagePath": "pages/msg/msg",
+			"iconPath": "static/image/tabbar/msg.png",
+			"selectedIconPath": "static/image/tabbar/msg_.png",
+			"text": "消息"
+		}, {
+			"pagePath": "pages/my/my",
+			"iconPath": "static/image/tabbar/my.png",
+			"selectedIconPath": "static/image/tabbar/my_.png",
+			"text": "我的"
+		}]
+	},
+	"uniIdRouter": {}
+}

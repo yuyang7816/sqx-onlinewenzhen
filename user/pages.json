@@ -1,0 +1,469 @@
+{
+	"easycom": {
+		"autoscan": true,
+		// 注意一定要放在custom里，否则无效，https://ask.dcloud.net.cn/question/131175
+		"custom": {
+			"^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+			"^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+			"^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
+		}
+	},
+	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "首页",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/my/my",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"navigationBarBackgroundColor": "#01C3C5",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/my/invitationUser",
+			"style": {
+				"navigationBarTitleText": "分享好友",
+				"navigationBarBackgroundColor": "#01C3C5",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/msg/msg",
+			"style": {
+				"navigationBarTitleText": "消息",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/public/login",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/msg/msgInfo",
+			"style": {
+				"navigationBarTitleText": "聊天"
+			}
+		},
+		{
+			"path": "pages/kefu/kefu",
+			"style": {
+				"navigationBarTitleText": "联系客服"
+			}
+		},
+		{
+			"path": "pages/webView/webView",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/public/resetPwd",
+			"style": {
+				"navigationBarTitleText": "重置密码"
+			}
+		},
+		{
+			"path": "pages/my/userinfo",
+			"style": {
+				"navigationBarTitleText": "个人信息"
+			}
+		},
+		{
+			"path": "pages/msg/message",
+			"style": {
+				"navigationBarTitleText": "系统消息",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/shop/shop",
+			"style": {
+				"navigationBarTitleText": "商城"
+			}
+		}
+	],
+	// 分包
+	"subPackages": [{
+		"root": "package",
+		"pages": [{
+				"path": "hospitalList/hospitalList",
+				"style": {
+					"navigationBarTitleText": "医院列表",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "hospitalList/hospitalInfo",
+				"style": {
+					"navigationBarTitleText": "",
+					"navigationStyle": "custom",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "department/department",
+				"style": {
+					"navigationBarTitleText": "科室列表"
+				}
+			},
+			{
+				"path": "department/departmentInfo",
+				"style": {
+					"navigationBarTitleText": "科室",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "doctor/doctor",
+				"style": {
+					"navigationBarTitleText": "医生"
+				}
+			},
+			{
+				"path": "order/order",
+				"style": {
+					"navigationBarTitleText": "支付订单"
+				}
+			},
+			{
+				"path": "follow/follow",
+				"style": {
+					"navigationBarTitleText": "我的关注",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "mySeek/mySeek",
+				"style": {
+					"navigationBarTitleText": "我的咨询",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "vip/vip",
+				"style": {
+					"navigationBarTitleText": "会员中心"
+				}
+			},
+			{
+				"path": "patient/patient",
+				"style": {
+					"navigationBarTitleText": "患者信息",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "patient/add",
+				"style": {
+					"navigationBarTitleText": "添加患者"
+				}
+			},
+			{
+				"path": "order/orderList",
+				"style": {
+					"navigationBarTitleText": "我的订单",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "consultation/consultation",
+				"style": {
+					"navigationBarTitleText": "快速问诊",
+					"navigationBarBackgroundColor": "#01C3C5",
+					"navigationBarTextStyle": "white"
+				}
+			},
+			{
+				"path": "consultation/consultationList",
+				"style": {
+					"navigationBarTitleText": "快速问诊",
+					"navigationBarBackgroundColor": "#01C3C5",
+					"navigationBarTextStyle": "white",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "Settled/Settled",
+				"style": {
+					"navigationBarTitleText": "医生入驻"
+				}
+			},
+			{
+				"path": "setting/setting",
+				"style": {
+					"navigationBarTitleText": "设置中心"
+				}
+			},
+			{
+				"path": "setting/logOff",
+				"style": {
+					"navigationBarTitleText": "注销账号"
+				}
+			},
+			{
+				"path": "setting/userAgreement",
+				"style": {
+					"navigationBarTitleText": "用户协议"
+				}
+			},
+			{
+				"path": "setting/privacyPolicy",
+				"style": {
+					"navigationBarTitleText": "隐私政策"
+				}
+			},
+			{
+				"path": "setting/about",
+				"style": {
+					"navigationBarTitleText": "关于我们"
+				}
+			},
+			{
+				"path": "setting/cancelAgreement",
+				"style": {
+					"navigationBarTitleText": "用户注销协议"
+				}
+			},
+			{
+				"path": "setting/vipAgreement",
+				"style": {
+					"navigationBarTitleText": "会员开通协议"
+				}
+			},
+			{
+				"path": "setting/Informed",
+				"style": {
+					"navigationBarTitleText": "知情同意书"
+				}
+			},
+			{
+				"path": "doctor/evaluate",
+				"style": {
+					"navigationBarTitleText": "评价",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "myCoupon/myCoupon",
+				"style": {
+					"navigationBarTitleText": "优惠券",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "feedbackIndex/feedbackIndex",
+				"style": {
+					"navigationBarTitleText": "帮助中心"
+				}
+			},
+			{
+				"path": "helpDetail/helpDetail",
+				"style": {
+					"navigationBarTitleText": "详情"
+				}
+			},
+			{
+				"path": "feedback/index",
+				"style": {
+					"navigationBarTitleText": "反馈"
+				}
+			},
+			{
+				"path": "setting/upPwd",
+				"style": {
+					"navigationBarTitleText": "修改密码"
+				}
+			},
+			{
+				"path": "city/city",
+				"style": {
+					"navigationBarTitleText": "选择城市"
+				}
+			},
+			{
+				"path": "team/team",
+				"style": {
+					"navigationBarTitleText": "推广中心",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "team/earnings",
+				"style": {
+					"navigationBarTitleText": "我的收益",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "wallet/wallet",
+				"style": {
+					"navigationBarTitleText": "提现"
+				}
+			},
+			{
+				"path": "wallet/zhifubao",
+				"style": {
+					"navigationBarTitleText": "提现账号"
+				}
+			},
+			{
+				"path": "wallet/cashList",
+				"style": {
+					"navigationBarTitleText": "提现记录",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "wallet/mymoneydetail",
+				"style": {
+					"navigationBarTitleText": "钱包明细",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "doctor/report",
+				"style": {
+					"navigationBarTitleText": "举报"
+				}
+			},
+			{
+				"path": "search/search",
+				"style": {
+					"navigationBarTitleText": "搜索"
+				}
+			}
+		]
+	}, {
+		"root": "my",
+		"pages": [{
+				"path": "videoVoice/videoVoice",
+				"style": {
+					"navigationBarTitleText": "",
+					"navigationStyle": "custom"
+				}
+			}, {
+				"path": "pages/zysc/index/search",
+				"style": {
+					"navigationBarTitleText": "",
+					"navigationStyle": "custom"
+				}
+			}, {
+				"path": "pages/zysc/index/commoditydetail",
+				"style": {
+					"navigationBarTitleText": "商品详情"
+				}
+			}, {
+				"path": "pages/zysc/member/order",
+				"style": {
+					"navigationBarTitleText": "确认订单"
+				}
+			}, {
+				"path": "pages/zysc/my/myaddress",
+				"style": {
+					"navigationBarTitleText": "收货地址"
+				}
+			}, {
+				"path": "pages/zysc/my/EditAddress",
+				"style": {
+					"navigationBarTitleText": "添加地址"
+				}
+			}, {
+				"path": "pages/zysc/my/payment",
+				"style": {
+					"navigationBarTitleText": "支付订单"
+				}
+			}, {
+				"path": "pages/zysc/index/pinglunList",
+				"style": {
+					"navigationBarTitleText": "支付订单"
+				}
+			}, {
+				"path": "pages/zysc/index/commodityList",
+				"style": {
+					"navigationBarTitleText": "商品列表",
+					"enablePullDownRefresh": true
+				}
+			}, {
+				"path": "pages/zysc/my/myList",
+				"style": {
+					"navigationBarTitleText": "我的订单",
+					"enablePullDownRefresh": true
+				}
+			}, {
+				"path": "pages/zysc/member/orderdetail",
+				"style": {
+					"navigationBarTitleText": "订单详情"
+				}
+			}, 			{
+				"path": "pages/zysc/categray/category",
+				"style": {
+					"navigationBarTitleText": "商品分类"
+				}
+			}, {
+				"path": "pages/zysc/categray/search",
+				"style": {
+					"navigationBarTitleText": "",
+					"enablePullDownRefresh": true
+				}
+			},
+			{
+				"path": "payOrder/payOrder",
+				"style": {
+					"navigationBarTitleText": "立即购买"
+				}
+			},
+			{
+				"path": "pages/zysc/my/pinglun",
+				"style": {
+					"navigationBarTitleText": "评论"
+				}
+			}
+		]
+	}],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "在线问诊",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#ffffff"
+			// #ifdef H5 
+			,
+		"navigationStyle": "custom"
+		// #endif 
+	},
+	"tabBar": {
+		"color": "#333333",
+		"selectedColor": "#01C3C5",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "white",
+
+		"list": [{
+			"pagePath": "pages/index/index",
+			"iconPath": "static/image/tabbar/index.png",
+			"selectedIconPath": "static/image/tabbar/index_.png",
+			"text": "首页"
+		}, {
+			"pagePath": "pages/shop/shop",
+			"iconPath": "static/image/tabbar/shop.png",
+			"selectedIconPath": "static/image/tabbar/shop_.png",
+			"text": "商城"
+		}, {
+			"pagePath": "pages/msg/msg",
+			"iconPath": "static/image/tabbar/msg.png",
+			"selectedIconPath": "static/image/tabbar/msg_.png",
+			"text": "消息"
+		}, {
+			"pagePath": "pages/my/my",
+			"iconPath": "static/image/tabbar/my.png",
+			"selectedIconPath": "static/image/tabbar/my_.png",
+			"text": "我的"
+		}]
+	},
+	"uniIdRouter": {}
+}

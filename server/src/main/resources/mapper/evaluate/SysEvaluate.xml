@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.evaluate.dao.SysEvaluateDao">
+
+
+    <select id="getTotalScore" resultType="java.lang.String">
+        select ifnull(sum(satisfaction_flag), 0)
+        from sys_evaluate
+        <where>
+            <if test="type==1">
+                rider_user_id = #{dataId}
+            </if>
+            <if test="type==2">
+                hospital_id = #{dataId}
+            </if>
+        </where>
+    </select>
+    <select id="getUserEvaluateList" resultType="com.sqx.modules.evaluate.entity.SysEvaluate">
+        SELECT
+            e.*,
+            u.user_name as userName,
+            u.avatar as userAvatar,
+            u.is_vip as userIsVip,
+            ru.user_name as rideName,
+            i.indent_type
+        FROM sys_evaluate e
+        left join tb_user u on u.user_id = e.user_id
+        left join tb_user ru on ru.user_id = e.rider_user_id
+        left join indent i on i.indent_number = e.indent_number
+        WHERE 1 = 1
+        <if test="evaluate.userId!=null">
+            and e.user_id = #{evaluate.userId}
+        </if>
+        <if test="evaluate.riderUserId!=null">
+            and e.rider_user_id = #{evaluate.riderUserId}
+        </if>
+        <if test="evaluate.satisfactionFlag!=null">
+            and e.satisfaction_flag = #{evaluate.satisfactionFlag}
+        </if>
+        <if test="evaluate.indentNumber!=null and evaluate.indentNumber!=''">
+            and e.indent_number like concat('%',#{evaluate.indentNumber},'%')
+        </if>
+        <if test="evaluate.evaluateMessage!=null and evaluate.evaluateMessage!=''">
+            and e.evaluate_message like concat('%',#{evaluate.evaluateMessage},'%')
+        </if>
+        <if test="evaluate.userName!=null and evaluate.userName!=''">
+            and u.user_name like concat('%',#{evaluate.userName},'%')
+        </if>
+        <if test="evaluate.rideName!=null and evaluate.rideName!=''">
+            and ru.user_name like concat('%',#{evaluate.rideName},'%')
+        </if>
+        <if test="evaluate.satisfactionFlagScreen != null and evaluate.satisfactionFlagScreen != ''">
+            and e.satisfaction_flag in
+            <foreach collection="evaluate.satisfactionFlagScreenList" item="satisfactionFlag" open="(" close=")" separator=",">
+                #{satisfactionFlag}
+            </foreach>
+        </if>
+        <if test="evaluate.screenDateTime != null and evaluate.screenDateTime != ''">
+            and e.create_time >= #{evaluate.screenDateTime}
+        </if>
+        order by e.create_time desc
+    </select>
+    <select id="getHospitalGoodRate" resultType="java.lang.Double">
+        SELECT IFNULL(IFNULL(SUM(satisfaction_flag), 0) /
+                      (SELECT IFNULL(SUM(satisfaction_flag), 0)
+                       FROM sys_evaluate
+                       WHERE hospital_id = #{hospitalId}), 0)
+        FROM sys_evaluate
+        WHERE hospital_id = #{hospitalId}
+          AND satisfaction_flag IN (4, 5)
+    </select>
+    <select id="evaluateCount" resultType="java.lang.Integer">
+        select count(0) from sys_evaluate s where s.rider_user_id = #{userId}
+        <if test="type==1">
+            and s.satisfaction_flag in (4,5)
+        </if>
+        <if test="type==2">
+            and s.satisfaction_flag in (1,2,3)
+        </if>
+       and DATE_FORMAT(create_time, '%Y-%m-%d') = DATE_FORMAT(#{dateTime}, '%Y-%m-%d')
+    </select>
+</mapper>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sqx.modules.department.dao.DepartmentDao">
+
+    <select id="departmentExcelOut" resultType="com.sqx.modules.department.vo.DepartmentOut">
+        select
+        d.*,
+        IFNULL((SELECT department_name FROM department dp WHERE d.parent_id = dp.department_id),"无上级") AS parentName,
+        h.hospital_name
+        from department d,
+        hospital h
+        WHERE d.hospital_id = h.hospital_id
+        <if test="department.hospitalId!=null">
+            and d.hospital_id = #{department.hospitalId}
+        </if>
+        <if test="department.isEnable!=null">
+            and d.is_enable = #{department.isEnable}
+        </if>
+        <if test="department.departmentName!=null">
+            and d.department_name like concat("%",#{department.departmentName},"%")
+        </if>
+        <if test="startTime!=null and startTime!='' and endTime!=null and endTime!=''">
+            and date_format(d.create_time,'%Y-%m-%d') BETWEEN #{startTime} and #{endTime}
+        </if>
+        <if test="startTime!=null and startTime!='' and  (endTime==null or endTime=='')">
+            and date_format(d.create_time,'%Y-%m-%d') &gt;= #{startTime}
+        </if>
+        <if test="endTime!=null and endTime!='' and  (startTime==null or startTime=='')">
+            and date_format(d.create_time,'%Y-%m-%d') &lt;= #{endTime}
+        </if>
+        order by sort asc
+    </select>
+    <select id="firstDepartmentList" resultType="com.sqx.modules.department.entity.Department">
+        SELECT
+            d.*
+        FROM
+            hospital_department hd
+        LEFT JOIN department d ON hd.department_id = d.department_id
+        WHERE
+            hd.hospital_id = #{hospitalId}
+            and d.parent_id = 0
+        order by d.sort asc
+    </select>
+    <select id="secondDepartmentListBatch" resultType="com.sqx.modules.department.entity.Department">
+        SELECT
+            d.*
+        FROM
+            hospital_department hd
+        LEFT JOIN department d ON hd.department_id = d.department_id
+        WHERE d.parent_id IN
+        <foreach item="id" collection="firstDepartmentIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by d.sort asc
+    </select>
+    <select id="getChildrenIds" resultType="java.lang.Long">
+        SELECT
+            department_id
+        FROM
+            department
+        WHERE parent_id = #{departmentId}
+    </select>
+    <select id="getHospitalList" resultType="com.sqx.modules.hospital.vo.HospitalVo">
+        SELECT
+            *
+        FROM
+            hospital
+        <where>
+            <if test="params.departmentId != null">
+                hospital_id IN (SELECT DISTINCT hospital_id FROM hospital_department WHERE department_id IN
+                <foreach collection="params.departmentIds" item="departmentId" open="(" close=")" separator=",">
+                    #{departmentId}
+                </foreach>
+                )
+            </if>
+            <if test="params.hospitalLevel!=null and params.hospitalLevel!=''">
+                and hospital_level like concat('%',#{params.hospitalLevel},'%')
+            </if>
+            <if test="params.hospitalType!=null and params.hospitalType!=''">
+                and hospital_type like concat('%',#{params.hospitalType},'%')
+            </if>
+            <if test="params.city!=null and params.city!=''">
+                and city like concat('%',#{params.city},'%')
+            </if>
+            <if test="params.hospitalName != null and params.hospitalName != ''">
+                and hospital_name like concat('%', #{params.hospitalName} ,'%')
+            </if>
+            <if test="params.search!=null and params.search!=''">
+                and hospital_name like concat('%',#{params.search},'%')
+            </if>
+        </where>
+        order by sort asc
+    </select>
+</mapper>

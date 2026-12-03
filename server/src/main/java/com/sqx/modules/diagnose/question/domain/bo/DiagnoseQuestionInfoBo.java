@@ -1,0 +1,15 @@
+package com.sqx.modules.diagnose.question.domain.bo;
+
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @author chengming
+ * @since 2025/1/7
+ */
+@Data
+public class DiagnoseQuestionInfoBo {
+
+    @ApiModelProperty("id")
+    private Long id;
+}

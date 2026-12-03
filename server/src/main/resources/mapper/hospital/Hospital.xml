@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.hospital.dao.HospitalDao">
+
+    <select id="getCityList" resultType="java.lang.String">
+        SELECT city
+        FROM hospital
+        WHERE city_initial = #{letter}
+        GROUP BY city_initial
+        ORDER BY city_initial asc
+    </select>
+
+    <select id="getLetter" resultType="com.sqx.modules.hospital.entity.LetterCity">
+        SELECT city_initial as letter
+        FROM hospital
+        GROUP BY city_initial
+        ORDER BY city_initial asc
+    </select>
+    <select id="getHospitalList" resultType="com.sqx.modules.hospital.vo.HospitalVo">
+        select *
+        from ( select
+        h.*,
+        (SELECT GROUP_CONCAT(department_name) FROM `department` d WHERE d.hospital_id = h.hospital_id)AS
+        departmentNames,
+        (SELECT GROUP_CONCAT(real_name) FROM `user_certification` uc WHERE uc.hospital_id =
+        h.hospital_id)AS doctors
+        from hospital h where is_enable = 1
+        <if test="hospitalVo.hospitalLevel!=null and hospitalVo.hospitalLevel!=''">
+            and h.hospital_level like concat("%",#{hospitalVo.hospitalLevel},"%")
+        </if>
+        <if test="hospitalVo.hospitalType!=null and hospitalVo.hospitalType!=''">
+            and h.hospital_type like concat("%",#{hospitalVo.hospitalType},"%")
+        </if>
+        <if test="hospitalVo.hospitalNature!=null and hospitalVo.hospitalNature!=''">
+            and h.hospital_nature like concat("%",#{hospitalVo.hospitalNature},"%")
+        </if>
+        <if test="hospitalVo.province!=null and hospitalVo.province!=''">
+            and h.province like concat("%",#{hospitalVo.province},"%")
+        </if>
+        <if test="hospitalVo.city!=null and hospitalVo.city!=''">
+            and h.city like concat("%",#{hospitalVo.city},"%")
+        </if>
+        <if test="hospitalVo.district!=null and hospitalVo.district!=''">
+            and h.district like concat("%",#{hospitalVo.district},"%")
+        </if>
+        <if test="hospitalVo.hospitalName != null and hospitalVo.hospitalName != ''">
+            and h.hospital_name like concat('%', #{hospitalVo.hospitalName} ,'%')
+        </if>
+        ) as t1
+        where 1=1
+        <if test="hospitalVo.departmentName!=null and hospitalVo.departmentName!=''">
+            and t1.departmentNames like concat("%",#{hospitalVo.departmentName},"%")
+        </if>
+
+        <if test="hospitalVo.search!=null and hospitalVo.search!=''">
+            and
+            (
+            (t1.departmentNames like concat("%",#{hospitalVo.search},"%")) or
+            (t1.doctors like concat("%",#{hospitalVo.search},"%")) or
+            (t1.hospital_name like concat("%",#{hospitalVo.search},"%"))
+            )
+        </if>
+        order by t1.sort asc
+    </select>
+</mapper>
